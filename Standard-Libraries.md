@@ -40,24 +40,33 @@ Lower-case module name; the interpreter resolves `lib/<module>.synl`, defines it
 | `&async;` | `Reactor`, `Task`, `Error` | 异步运行时 / async runtime |
 | `&assert;` | `Checker` | 运行期合法性校验 / runtime checks |
 | `&sugar;` | `Infix` | 算术表达式求值（`1+(2-3)*(3+5)` → `-7`） |
+| `&http;` | `Client`, `Response`, `Crawler` | HTTP/1.1 请求 + 广度优先爬虫（明文，无 TLS） / HTTP/1.1 requests + BFS crawler (cleartext) |
+| `&internet;` | `Network` | 网络接口/地址、连通性探测、Wi‑Fi 列表、端口扫描 / network info, probes, Wi‑Fi list, port scan |
+| `&bt;` | `Bluetooth` | 蓝牙设备发现/枚举/连接/断开与无线电状态 / Bluetooth discovery, pairing, connect, radio state |
+| `&gui;` | `Window` | 类 tkinter 系统窗口组件（Win32 / X11 / Cocoa 原生实现，需桌面） / tkinter-like widgets (native Win32 / X11 / Cocoa) |
+| `&windows;` | `Screen` | 类 pyglet 2-D 画布窗口（Win32 GDI / X11 / Cocoa 原生实现，需桌面） / pyglet-like canvas (native Win32 GDI / X11 / Cocoa) |
 
 ---
 
 ## 3. 预置对象 / Preset objects
 
-自 v1.31，库的 `.synl` 可在顶层创建**成品常数对象**，随导入到来、贯穿整个运行期。它们属于库命名空间，你的 `.syn` 程序**不得**自己声明全局对象。
-Since v1.31, a library's `.synl` may create **ready-made const objects** at the top level; they arrive with the import and live for the whole run. They belong to the library's namespace; your `.syn` must **not** declare global objects itself.
+当前，库的 `.synl` 可在顶层创建**成品常数对象**，随导入到来、贯穿整个运行期。它们属于库命名空间，你的 `.syn` 程序**不得**自己声明全局对象。
+Since then, a library's `.synl` may create **ready-made const objects** at the top level; they arrive with the import and live for the whole run. They belong to the library's namespace; your `.syn` must **not** declare global objects itself.
 
 | 模块 / Module | 预置对象 / Preset | 类型 / Type |
 |------|------|------|
 | `io` | `io::out` | `io::OStream` |
 | `io` | `io::in` | `io::IStream` |
 | `maths` | `maths::math` | `maths::Maths` |
+| `http` | `http::client` | `http::Client` |
+| `http` | `http::crawler` | `http::Crawler` |
+| `internet` | `internet::net` | `internet::Network` |
+| `bt` | `bt::radio` | `bt::Bluetooth` |
 
 ```text
 &io;
 $Program {
-    @:: << [{
+    @::[{
         io::out.push_line("io::out 生来就在");   # 不用声明 / no need to declare
     }];
 }
@@ -81,8 +90,8 @@ Bad input is caught at the source, not deep inside a closure.
 
 ## 5. 想加一个新库？ / Adding a library
 
-见 [`Syclun标准库参考`](https://github.com/VP-xudon/Syclun/blob/main/doc/Syclun标准库参考.md) 的「如何新增标准库」清单（`.synl` 接口 + `lib/cpp/<name>.hpp` 底层 + 自注册 + 聚合进 `std_libs.hpp` + 示例 + 重建验证）。
-See the "how to add a standard library" checklist in the [Syclun Standard-Library Reference](https://github.com/VP-xudon/Syclun/blob/main/doc/Syclun标准库参考.md).
+见 [`Syclun标准库参考`](https://github.com/VP-xudon/Syclun/blob/main/docs/olddocs/Syclun标准库参考.md) 的「如何新增标准库」清单（`.synl` 接口 + `lib/cpp/<name>.hpp` 底层 + 自注册 + 聚合进 `std_libs.hpp` + 示例 + 重建验证）。
+See the "how to add a standard library" checklist in the [Syclun Standard-Library Reference](https://github.com/VP-xudon/Syclun/blob/main/docs/olddocs/Syclun标准库参考.md).
 
 > ⚠️ 贡献硬规则：**别轻易新开库名**。能归入现有模块（`maths`/`structs`/`file`/`system`/`re`/`hash`/`io`/`async`/`assert`/`sugar`）的功能就归入。
 > Hard rule: **don't invent a new library name** unless it truly can't fit an existing module.
